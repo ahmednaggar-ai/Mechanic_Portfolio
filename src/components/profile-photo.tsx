@@ -17,19 +17,19 @@ export function ProfilePhoto({ name, src = "/d52b7765-85e5-4e1d-8571-4d2a7d0d7d0
   }, [name]);
 
   if (hasError) {
-    return <div className="avatar-placeholder">{initials || "KM"}</div>;
+    return <div className="portrait-placeholder">{initials || "KM"}</div>;
   }
 
   return (
     <Image
       src={src}
       alt={name}
-      width={220}
-      height={220}
-      className="avatar-image"
+      width={1155}
+      height={1600}
+      sizes="(max-width: 900px) 220px, 300px"
+      className="portrait-image"
       onError={() => setHasError(true)}
-      priority
+      preload
     />
   );
 }
-

@@ -32,3 +32,20 @@ export function IconLocation({ className }: IconProps) {
     </svg>
   );
 }
+
+export function IconDownload({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" width={20} height={20} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" />
+    </svg>
+  );
+}
+
+export function IconWrench({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" width={20} height={20} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-2.5 2.5-1.3-1.3-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9-1.3-1.3L15.4 7z" />
+      <path d="M14.7 6.3 17 4a4 4 0 0 1 3 3l-2.3 2.3" />
+    </svg>
+  );
+}

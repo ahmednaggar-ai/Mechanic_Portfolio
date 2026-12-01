@@ -1,9 +1,18 @@
-import { IconEmail, IconLocation, IconWhatsApp } from "@/components/contact-icons";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import {
+  IconDownload,
+  IconEmail,
+  IconLocation,
+  IconWhatsApp,
+} from "@/components/contact-icons";
+import { ExperienceTimeline } from "@/components/experience-timeline";
 import { PortfolioNavbar } from "@/components/portfolio-navbar";
-import { ExperienceSlider } from "@/components/experience-slider";
 import { ProfilePhoto } from "@/components/profile-photo";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import type { Locale } from "@/lib/i18n";
-import { portfolioContent } from "@/lib/portfolio-content";
+import { photos } from "@/lib/images";
+import { brands, portfolioContent } from "@/lib/portfolio-content";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type PortfolioPageProps = {
@@ -12,10 +21,11 @@ type PortfolioPageProps = {
 
 export function PortfolioPage({ locale }: PortfolioPageProps) {
   const content = portfolioContent[locale];
+  const { sections } = content;
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
   const whatsappUrl = buildWhatsAppUrl(content.phone);
-  const mapsQuery = encodeURIComponent(content.location);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.location)}`;
 
   const personSchema = {
     "@context": "https://schema.org",
@@ -32,178 +42,271 @@ export function PortfolioPage({ locale }: PortfolioPageProps) {
   };
 
   return (
-    <main dir={content.direction} lang={locale}>
-      <div className="nav-shell">
-        <div className="container">
-          <PortfolioNavbar
-            name={content.name}
-            locale={locale}
-            otherLocale={otherLocale}
-            otherLanguageLabel={content.otherLanguageLabel}
-            labels={content.nav}
-          />
-        </div>
-      </div>
+    <main dir={content.direction} lang={locale} id="top">
+      <PortfolioNavbar
+        name={content.shortName}
+        locale={locale}
+        otherLocale={otherLocale}
+        otherLanguageLabel={content.otherLanguageLabel}
+        cvFile={content.cvFile}
+        cvLabel={content.hero.cvButton}
+        labels={content.nav}
+      />
 
-      <header className="hero">
-        <div className="container">
-          <div className="hero-content">
-            <div className="hero-text">
-              <span className="title-tag">{content.role}</span>
-              <h1>{content.name}</h1>
-              <p>{content.summary}</p>
-              <div className="hero-trust-points">
-                {content.hero.trustPoints.map((point) => (
-                  <span key={point} className="trust-pill">
-                    {point}
-                  </span>
-                ))}
-              </div>
-              <div className="contact-buttons">
-                <a href={`tel:${content.phone}`} className="btn">
-                  {content.phone}
-                </a>
-                <a href={`mailto:${content.email}`} className="btn btn-outline-light">
-                  {content.email}
-                </a>
-                <a
-                  href={content.cvFile}
-                  className="btn btn-primary"
-                  download="Kirlos_Mokbel_CV.docx"
-                >
-                  {content.hero.cvButton}
-                </a>
-              </div>
+      {/* ───────── Hero ───────── */}
+      <section className="hero">
+        <Image
+          src={photos.hero}
+          alt={content.hero.imageAlt}
+          fill
+          preload
+          placeholder="blur"
+          sizes="100vw"
+          className="hero-bg"
+        />
+        <div className="hero-overlay" aria-hidden />
+
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <span className="status-pill">
+              <span className="status-dot" aria-hidden />
+              {content.hero.availability}
+            </span>
+            <p className="hero-role">{content.role}</p>
+            <h1>{content.name}</h1>
+            <p className="hero-summary">{content.summary}</p>
+
+            <div className="hero-actions">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-accent"
+              >
+                <IconWhatsApp className="icon-sm" />
+                {content.hero.whatsappButton}
+              </a>
+              <a href={content.cvFile} download className="btn btn-ghost">
+                <IconDownload className="icon-sm" />
+                {content.hero.cvButton}
+              </a>
             </div>
-            <div className="hero-avatar">
+          </div>
+
+          <div className="hero-portrait">
+            <div className="portrait-frame">
               <ProfilePhoto name={content.name} />
             </div>
           </div>
-          <div className="hero-stats">
-            <article className="hero-stat-card">
-              <strong>4</strong>
-              <span>{content.hero.statYearsLabel}</span>
-            </article>
-            <article className="hero-stat-card">
-              <strong>4+</strong>
-              <span>{content.hero.statBrandsLabel}</span>
-            </article>
-            <article className="hero-stat-card">
-              <strong>2</strong>
-              <span>{content.hero.statTracksLabel}</span>
-            </article>
+        </div>
+
+        <div className="container">
+          <dl className="stats-bar">
+            {content.hero.stats.map((stat) => (
+              <div className="stat" key={stat.label}>
+                <dt>{stat.label}</dt>
+                <dd>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* ───────── Brands strip ───────── */}
+      <div className="brands-strip">
+        <div className="container brands-inner">
+          <span className="brands-label">{sections.brandsLabel}</span>
+          <ul className="brands-list reveal">
+            {[...brands, sections.motorcyclesBrand].map((brand, index) => (
+              <li key={brand} style={{ "--d": index } as CSSProperties}>
+                {brand}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* ───────── About ───────── */}
+      <section id="about" className="section">
+        <div className="container about-grid">
+          <div className="about-media reveal" data-reveal="start">
+            <Image
+              src={photos.workshop}
+              alt=""
+              placeholder="blur"
+              sizes="(max-width: 900px) 100vw, 45vw"
+              className="cover-image"
+            />
+            <div className="about-media-card">
+              <strong>{sections.highlightTitle}</strong>
+              <p>{sections.highlightText}</p>
+            </div>
+          </div>
+
+          <div className="about-copy reveal" data-reveal="end">
+            <p className="kicker">{sections.aboutKicker}</p>
+            <h2 className="section-title">{sections.aboutTitle}</h2>
+            <p className="lead">{sections.aboutText}</p>
+
+            <h3 className="sub-title">{sections.skillsTitle}</h3>
+            <ul className="skill-chips">
+              {content.skills.map((skill, index) => (
+                <li key={skill} style={{ "--d": index } as CSSProperties}>
+                  {skill}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </header>
+      </section>
 
-      <div className="container">
-        <section id="about">
-          <div className="about-skills-grid">
-            <article className="card about-panel">
-              <div className="about-panel-top">
-                <h2 className="section-card-title">{content.sections.aboutTitle}</h2>
-                <span className="about-tag">{content.role}</span>
-              </div>
-              <p className="card-text about-text">{content.sections.aboutText}</p>
+      {/* ───────── Services ───────── */}
+      <section id="services" className="section section-alt">
+        <div className="container">
+          <header className="section-head reveal">
+            <p className="kicker">{sections.servicesKicker}</p>
+            <h2 className="section-title">{sections.servicesTitle}</h2>
+          </header>
 
-              <div className="about-badges">
-                <span className="about-badge">Kia</span>
-                <span className="about-badge">Hyundai</span>
-                <span className="about-badge">BMW</span>
-                <span className="about-badge">Mercedes</span>
-              </div>
-
-              <div className="about-highlights">
-                {content.skills.slice(0, 4).map((point) => (
-                  <div key={point} className="quick-point">
-                    <span className="quick-point-dot" />
-                    {point}
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <article className="card skills-panel">
-              <h2 className="section-card-title">{content.sections.skillsTitle}</h2>
-              <div className="skills-grid">
-                {content.skills.map((skill) => (
-                  <article key={skill} className="skill-card">
-                    <h3>{skill}</h3>
-                  </article>
-                ))}
-              </div>
-            </article>
+          <div className="services-grid">
+            {content.services.map((service, index) => (
+              <article
+                className="service-card reveal"
+                data-reveal="zoom"
+                key={service.title}
+                style={{ "--d": index } as CSSProperties}
+              >
+                <Image
+                  src={photos[service.image]}
+                  alt=""
+                  placeholder="blur"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw"
+                  className="cover-image"
+                />
+                <div className="service-body">
+                  <span className="service-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{service.title}</h3>
+                  <p>{service.text}</p>
+                </div>
+              </article>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="experience">
-          <h2 className="section-title">{content.sections.experienceTitle}</h2>
-          <ExperienceSlider items={content.experiences} direction={content.direction} />
-        </section>
+      {/* ───────── Experience ───────── */}
+      <section id="experience" className="section">
+        <div className="container">
+          <header className="section-head reveal">
+            <p className="kicker">{sections.experienceKicker}</p>
+            <h2 className="section-title">{sections.experienceTitle}</h2>
+          </header>
+          <ExperienceTimeline
+            items={content.experiences}
+            trackLabels={sections.trackLabels}
+            currentLabel={sections.currentLabel}
+          />
+        </div>
+      </section>
 
-        <section id="education">
-          <h2 className="section-title">{content.sections.educationTitle}</h2>
-          <div className="grid-2">
-            {content.education.map((item) => (
-              <article className="card" key={item.title}>
+      {/* ───────── Education ───────── */}
+      <section id="education" className="section section-alt">
+        <div className="container">
+          <header className="section-head reveal">
+            <p className="kicker">{sections.educationKicker}</p>
+            <h2 className="section-title">{sections.educationTitle}</h2>
+          </header>
+          <div className="edu-grid">
+            {content.education.map((item, index) => (
+              <article
+                className="edu-card reveal"
+                key={item.title}
+                style={{ "--d": index } as CSSProperties}
+              >
+                <span className="edu-years">{item.years}</span>
                 <h3>{item.title}</h3>
                 <p>{item.details}</p>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section>
-          <div className="highlight-card">
-            <h2 className="section-card-title">{content.sections.highlightTitle}</h2>
-            <p>{content.sections.highlightText}</p>
-          </div>
-        </section>
+      {/* ───────── Contact ───────── */}
+      <section id="contact" className="contact">
+        <Image
+          src={photos.partsTools}
+          alt=""
+          fill
+          placeholder="blur"
+          sizes="100vw"
+          className="contact-bg"
+        />
+        <div className="contact-overlay" aria-hidden />
+        <div className="container contact-inner reveal" data-reveal="zoom">
+          <p className="kicker">{sections.contactKicker}</p>
+          <h2 className="contact-title">{sections.contactTitle}</h2>
+          <p className="contact-text">{sections.contactText}</p>
 
-        <section id="contact" className="no-border">
-          <div className="contact-block">
-            <h2>{content.sections.contactTitle}</h2>
-            <div className="contact-info-bar">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-info-item"
-                aria-label={`WhatsApp ${content.phone}`}
-              >
-                <IconWhatsApp className="contact-info-icon" />
-                <span>{content.phone}</span>
-              </a>
-              <a
-                href={`mailto:${content.email}`}
-                className="contact-info-item"
-                aria-label={`Email ${content.email}`}
-              >
-                <IconEmail className="contact-info-icon" />
-                <span>{content.email}</span>
-              </a>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-info-item"
-                aria-label={`Maps: ${content.location}`}
-              >
-                <IconLocation className="contact-info-icon" />
+          <div className="contact-cards">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-card"
+            >
+              <span className="contact-icon">
+                <IconWhatsApp />
+              </span>
+              <span>
+                <small>{sections.phoneLabel}</small>
+                <span dir="ltr">{content.phone}</span>
+              </span>
+            </a>
+            <a href={`mailto:${content.email}`} className="contact-card">
+              <span className="contact-icon">
+                <IconEmail />
+              </span>
+              <span>
+                <small>{sections.emailLabel}</small>
+                <span dir="ltr">{content.email}</span>
+              </span>
+            </a>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-card"
+            >
+              <span className="contact-icon">
+                <IconLocation />
+              </span>
+              <span>
+                <small>{sections.locationLabel}</small>
                 <span>{content.location}</span>
-              </a>
-            </div>
-            <p>{content.sections.contactText}</p>
+              </span>
+            </a>
           </div>
-        </section>
-      </div>
 
-      <footer>
-        <div className="container">
-          <p>{content.footer.copyright}</p>
-          <p className="footer-note">{content.footer.note}</p>
+          <a href={content.cvFile} download className="btn btn-accent btn-lg">
+            <IconDownload className="icon-sm" />
+            {content.hero.cvButton}
+          </a>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div>
+            <p className="footer-name">{content.footer.copyright}</p>
+            <p className="footer-note">{content.footer.note}</p>
+          </div>
         </div>
       </footer>
+
+      <ScrollReveal />
 
       <script
         type="application/ld+json"
@@ -212,4 +315,3 @@ export function PortfolioPage({ locale }: PortfolioPageProps) {
     </main>
   );
 }
-
