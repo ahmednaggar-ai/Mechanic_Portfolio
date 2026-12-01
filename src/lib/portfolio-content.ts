@@ -87,7 +87,6 @@ export type PortfolioDictionary = {
 
 const phone = "01279156288";
 const email = "kiromoka67@gmail.com";
-const cvFile = "/Kirlos_Mokbel_CV.docx";
 
 export const brands = ["Kia", "Hyundai", "BMW", "Mercedes-Benz"];
 
@@ -103,7 +102,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
     phone,
     email,
     location: "القاهرة، مصر",
-    cvFile,
+    cvFile: "/cv/Kirolos_Moqbel_CV_AR.pdf",
     hero: {
       availability: "متاح للعمل بدوام كامل",
       imageAlt: "فني يفحص محرك سيارة داخل مركز صيانة",
@@ -269,7 +268,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
     phone,
     email,
     location: "Cairo, Egypt",
-    cvFile,
+    cvFile: "/cv/Kirolos_Moqbel_CV_EN.pdf",
     hero: {
       availability: "Available for full-time work",
       imageAlt: "Technician inspecting a car engine inside a service workshop",
